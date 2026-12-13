@@ -3,6 +3,10 @@ import { MemberService } from './member.service';
 import { InternalServerErrorException } from '@nestjs/common';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
 import { Member } from '../../libs/dto/member/member';
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { AuthMember } from '../auth/decorators/authMember.decorator';
+import type { ObjectId } from 'mongoose';
 
 @Resolver()
 
@@ -22,11 +26,23 @@ export class MemberResolver {
         return this.memberService.login(input);
 
     }
+
     //Authenticated {USER,AGENT,ADMIN}
+    @UseGuards(AuthGuard)
     @Mutation(() => String)
-    public async updateMember(): Promise<string> {
+    public async updateMember(@AuthMember('_id') memberId: ObjectId): Promise<string> {
         console.log('Mutation: updateMember');
+        console.log(typeof memberId);
+        console.log(memberId);
         return this.memberService.updateMember();
+    }
+
+    @UseGuards(AuthGuard)
+    @Query(() => String)
+    public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
+        console.log('Query: checkAuth');
+        console.log('memberNick:', memberNick);
+        return `Hi ${memberNick}`;
     }
 
     @Query(() => String)
@@ -36,7 +52,9 @@ export class MemberResolver {
     }
 
     /**ADMIN **/
+
     // Authorization: ADMIN
+    @UseGuards(AuthGuard)
     @Mutation(() => String)
     public async getAllMembersByAdmin(): Promise<string> {
         return this.memberService.getAllMembersByAdmin();
@@ -48,4 +66,8 @@ export class MemberResolver {
         console.log('Mutation: updateMemberByAdmin');
         return this.memberService.updateMemberByAdmin();
     }
+}
+
+function memberNick(): (target: MemberResolver, propertyKey: "updateMember", parameterIndex: 0) => void {
+    throw new Error('Function not implemented.');
 }
