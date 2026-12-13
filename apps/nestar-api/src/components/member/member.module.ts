@@ -10,6 +10,6 @@ import MemberSchema from '../../schemas/Member.model';
     MongooseModule.forFeature([{ name: 'Member', schema: MemberSchema }]),
     AuthModule,
   ],
-  providers: [MemberResolver, MemberService], // AuthService removed from here
+  providers: [MemberResolver, MemberService],
 })
 export class MemberModule { }
