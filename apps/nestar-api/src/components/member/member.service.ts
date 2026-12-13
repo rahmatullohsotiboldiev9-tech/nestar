@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Member } from '../../libs/dto/member/memeber';
+import { Member } from '../../libs/dto/member/member';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
 import { Message } from '../../libs/enums/common.enums';
 import { MemberStatus } from '../../libs/enums/member.enums';
@@ -16,18 +16,16 @@ export class MemberService {
 
 
     public async signup(input: MemberInput): Promise<Member> {
-        // TODO: Hash password
         input.memberPassword = await this.authService.hashPassword(input.memberPassword);
         try {
             const result = await this.memberModel.create(input);
-            // TODO: Authentication via TOKEN
+            result.accessToken = await this.authService.createToken(result);
             return result;
         } catch (err) {
-            console.log('Error, Service.model:', err);
+            console.log('Error, Service.model:', err instanceof Error ? err.message : err);
             throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
         }
     }
-
     public async login(input: LoginInput): Promise<Member> {
         const { memberNick, memberPassword } = input;
         const response = await this.memberModel
@@ -42,9 +40,9 @@ export class MemberService {
         }
         if (!response.memberPassword) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
 
-        const isMatch = await this.authService.comparePasswords(input.memberPassword, response.memberPassword);
+        const isMatch = (await this.authService.comparePasswords(input.memberPassword, response.memberPassword)) as unknown as boolean;
         if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
-
+        response.accessToken = await this.authService.createToken(response);
         return response;
     }
     public async updateMember(): Promise<string> {
