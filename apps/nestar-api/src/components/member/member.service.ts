@@ -1,11 +1,12 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
 import { Member } from '../../libs/dto/member/member';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
 import { Message } from '../../libs/enums/common.enums';
 import { MemberStatus } from '../../libs/enums/member.enums';
 import { AuthService } from '../auth/auth.service';
+import { MemberUpdate } from '../../libs/dto/member/member.update';
 
 @Injectable()
 export class MemberService {
@@ -46,8 +47,27 @@ export class MemberService {
         response.accessToken = await this.authService.createToken(response);
         return response;
     }
-    public async updateMember(): Promise<string> {
-        return 'updateMember executed!';
+    public async updateMember(memberId: ObjectId, input: MemberUpdate): Promise<Member> {
+        try {
+            const result = await this.memberModel
+                .findOneAndUpdate(
+                    { _id: memberId, memberStatus: MemberStatus.ACTIVE },
+                    input,
+                    { new: true, runValidators: true },
+                )
+                .exec();
+
+            if (!result) throw new InternalServerErrorException(Message.UPLOAD_FAILED);
+
+            result.accessToken = await this.authService.createToken(result);
+            return result;
+        } catch (err: any) {
+            if (err.code === 11000) {
+                // duplicate nick or phone
+                throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
+            }
+            throw err;
+        }
     }
 
     public async getMember(): Promise<string> {

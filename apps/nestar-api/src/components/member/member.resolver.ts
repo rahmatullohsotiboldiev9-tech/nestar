@@ -10,6 +10,7 @@ import type { ObjectId } from 'mongoose';
 import { MemberType } from '../../libs/enums/member.enums';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { MemberUpdate } from '../../libs/dto/member/member.update';
 @Resolver()
 
 export class MemberResolver {
@@ -45,6 +46,18 @@ export class MemberResolver {
         return `Hi ${authMember.memberNick}, you are ${authMember.memberType} (memberId: ${authMember._id})`;
     }
 
+
+    @UseGuards(AuthGuard)
+    @Mutation(() => Member)
+    public async updateMember(
+        @Args('input') input: MemberUpdate,
+        @AuthMember('_id') memberId: ObjectId,
+    ): Promise<Member> {
+        console.log('Mutation: updateMember');
+        return this.memberService.updateMember(memberId, input);
+    }
+
+
     @Query(() => String)
     public async getMember(): Promise<string> {
         console.log('Query: getMember');
@@ -61,15 +74,12 @@ export class MemberResolver {
         console.log('authMember.memberType:', authMember.memberType);
         return this.memberService.getAllMembersByAdmin();
     }
-
     // Authorization: ADMIN
     @Mutation(() => String)
-    public async updateMemberByAdmin(): Promise<string> {
+    public async updateMemberByAdmin(@AuthMember('_id') memberId: ObjectId): Promise<string> {
         console.log('Mutation: updateMemberByAdmin');
         return this.memberService.updateMemberByAdmin();
     }
-}
 
-function memberNick(): (target: MemberResolver, propertyKey: "updateMember", parameterIndex: 0) => void {
-    throw new Error('Function not implemented.');
+
 }
