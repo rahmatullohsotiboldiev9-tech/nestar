@@ -1,7 +1,7 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service';
 import { InternalServerErrorException } from '@nestjs/common';
-import { AgentsInquiry, LoginInput, MemberInput } from '../../libs/dto/member/member.input';
+import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
 import { Member, Members } from '../../libs/dto/member/member';
 import { UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/guards/auth.guard';
@@ -10,7 +10,7 @@ import type { ObjectId } from 'mongoose';
 import { MemberType } from '../../libs/enums/member.enums';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
-import { MemberUpdate } from '../../libs/dto/member/member.update';
+import { MemberUpdate, MemberUpdateByAdmin } from '../../libs/dto/member/member.update';
 import { shapeIntoMongoObjectId } from '../../libs/config';
 import { WithoutGuard } from '../auth/guards/without.guard';
 @Resolver()
@@ -21,14 +21,14 @@ export class MemberResolver {
     @Mutation(() => Member)
     public async signup(@Args('input') input: MemberInput): Promise<Member> {
         console.log('Mutation: signup');
-        return this.memberService.signup(input);
+        return await this.memberService.signup(input);
 
     }
 
     @Mutation(() => Member)
     public async login(@Args('input') input: LoginInput): Promise<Member> {
         console.log('Mutation: login');
-        return this.memberService.login(input);
+        return await this.memberService.login(input);
 
     }
 
@@ -37,7 +37,7 @@ export class MemberResolver {
     public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
         console.log('Query: checkAuth');
         console.log('memberNick:', memberNick);
-        return `Hi ${memberNick}`;
+        return await `Hi ${memberNick}`;
     }
 
     @Roles(MemberType.USER, MemberType.AGENT)
@@ -56,14 +56,14 @@ export class MemberResolver {
         @AuthMember('_id') memberId: ObjectId,
     ): Promise<Member> {
         console.log('Mutation: updateMember');
-        return this.memberService.updateMember(memberId, input);
+        return await this.memberService.updateMember(memberId, input);
     }
     @UseGuards(WithoutGuard)
     @Query(() => Member)
     public async getMember(@Args('memberId') input: string, @AuthMember('_id') memberId: ObjectId): Promise<Member> {
         console.log('Query: getMember');
         const targetId = shapeIntoMongoObjectId(input);
-        return this.memberService.getMember(memberId, targetId);
+        return await this.memberService.getMember(memberId, targetId);
     }
 
 
@@ -71,24 +71,24 @@ export class MemberResolver {
     @Query(() => Members)
     public async getAgents(@Args('input') input: AgentsInquiry, @AuthMember('_id') memberId: ObjectId): Promise<Members> {
         console.log('Query: getAgents');
-        return this.memberService.getAgents(memberId, input);
+        return await this.memberService.getAgents(memberId, input);
     }
 
     /**ADMIN **/
+    @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
+    @Query(() => Members)
+    public async getAllMembersByAdmin(@Args('input') input: MembersInquiry): Promise<Members> {
+        console.log('Query: getAllMembersByAdmin');
+        return await this.memberService.getAllMembersByAdmin(input);
+    }
 
     @Roles(MemberType.ADMIN)
     @UseGuards(RolesGuard)
-    @Mutation(() => String)
-    public async getAllMembersByAdmin(@AuthMember() authMember: Member): Promise<string> {
-        console.log('authMember.memberType:', authMember.memberType);
-        return this.memberService.getAllMembersByAdmin();
-    }
-    // Authorization: ADMIN
-    @Mutation(() => String)
-    public async updateMemberByAdmin(@AuthMember('_id') memberId: ObjectId): Promise<string> {
+    @Mutation(() => Member)
+    public async updateMemberByAdmin(@Args('input') input: MemberUpdateByAdmin): Promise<Member> {
         console.log('Mutation: updateMemberByAdmin');
-        return this.memberService.updateMemberByAdmin();
+        return this.memberService.updateMemberByAdmin(input);
     }
-
 
 }

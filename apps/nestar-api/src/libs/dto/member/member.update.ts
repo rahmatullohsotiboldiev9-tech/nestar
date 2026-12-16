@@ -1,5 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsOptional, Length } from 'class-validator';
+import { IsNotEmpty, IsOptional, Length } from 'class-validator';
+import * as mongoose from 'mongoose';
+import { MemberStatus, MemberType } from '../../enums/member.enums';
 
 @InputType()
 export class MemberUpdate {
@@ -32,4 +34,19 @@ export class MemberUpdate {
     @IsOptional()
     @Field(() => String, { nullable: true })
     memberDesc?: string;
+}
+
+@InputType()
+export class MemberUpdateByAdmin extends MemberUpdate {
+    @IsNotEmpty()
+    @Field(() => String)
+    _id: mongoose.ObjectId;
+
+    @IsOptional()
+    @Field(() => MemberType, { nullable: true })
+    memberType?: MemberType;
+
+    @IsOptional()
+    @Field(() => MemberStatus, { nullable: true })
+    memberStatus?: MemberStatus;
 }
