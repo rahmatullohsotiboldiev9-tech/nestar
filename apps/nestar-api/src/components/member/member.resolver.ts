@@ -1,6 +1,5 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { MemberService } from './member.service';
-import { InternalServerErrorException } from '@nestjs/common';
 import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
 import { Member, Members } from '../../libs/dto/member/member';
 import { UseGuards } from '@nestjs/common';
@@ -11,10 +10,16 @@ import { MemberType } from '../../libs/enums/member.enums';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { MemberUpdate, MemberUpdateByAdmin } from '../../libs/dto/member/member.update';
-import { shapeIntoMongoObjectId } from '../../libs/config';
+import { shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config';
 import { WithoutGuard } from '../auth/guards/without.guard';
-@Resolver()
+import { GraphQLUpload } from 'graphql-upload';
+import * as fileUpload from '../../libs/types/file-upload';
+import { createWriteStream } from 'fs';
+import { Message } from '../../libs/enums/common.enums';
 
+
+
+@Resolver()
 export class MemberResolver {
     constructor(private readonly memberService: MemberService) { }
 
@@ -91,4 +96,79 @@ export class MemberResolver {
         return this.memberService.updateMemberByAdmin(input);
     }
 
+
+    /**  IMAGE UPLOADER */
+
+    @UseGuards(AuthGuard)
+    @Mutation((returns) => String)
+    public async imageUploader(
+        @Args({ name: 'file', type: () => GraphQLUpload })
+        { createReadStream, filename, mimetype }: fileUpload.FileUpload,
+        @Args('target') target: String,
+    ): Promise<string> {
+        console.log('Mutation: imageUploader');
+
+        if (!filename) throw new Error(Message.UPLOAD_FAILED);
+        const validMime = validMimeTypes.includes(mimetype);
+        if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
+
+        const imageName = getSerialForImage(filename);
+        const url = `uploads/${target}/${imageName}`;
+        const stream = createReadStream();
+
+        const result = await new Promise((resolve, reject) => {
+            stream
+                .pipe(createWriteStream(url))
+                .on('finish', async () => resolve(true))
+                .on('error', () => reject(false));
+        });
+        if (!result) throw new Error(Message.UPLOAD_FAILED);
+
+        return url;
+    }
+
+    @UseGuards(AuthGuard)
+    @Mutation((returns) => [String])
+    public async imagesUploader(
+        @Args('files', { type: () => [GraphQLUpload] })
+        files: Promise<fileUpload.FileUpload>[],
+        @Args('target') target: String,
+    ): Promise<string[]> {
+        console.log('Mutation: imagesUploader');
+
+        const uploadedImages: string[] | PromiseLike<string[]> = [];
+        const promisedList = files.map(async (img: Promise<fileUpload.FileUpload>, index: number): Promise<Promise<void>> => {
+            try {
+                const { filename, mimetype, encoding, createReadStream } = await img;
+
+                const validMime = validMimeTypes.includes(mimetype);
+                if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
+
+                const imageName = getSerialForImage(filename);
+                const url = `uploads/${target}/${imageName}`;
+                const stream = createReadStream();
+
+                const result = await new Promise((resolve, reject) => {
+                    stream
+                        .pipe(createWriteStream(url))
+                        .on('finish', () => resolve(true))
+                        .on('error', () => reject(false));
+                });
+                if (!result) throw new Error(Message.UPLOAD_FAILED);
+
+                uploadedImages[index] = url;
+            } catch (err) {
+                console.log('Error, file missing!');
+            }
+        });
+
+        await Promise.all(promisedList);
+        return uploadedImages;
+    }
+
 }
+
+function getSerialForImage(filename: any) {
+    throw new Error('Function not implemented.');
+}
+
