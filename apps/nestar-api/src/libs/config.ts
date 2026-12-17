@@ -1,14 +1,18 @@
 import { ObjectId } from 'bson';
+import { v4 as uuidv4 } from 'uuid';
+import * as path from 'path';
 
+
+
+export const validMimeTypes = ['image/png', 'image/jpg', 'image/jpeg'];
+export const ALLOWED_TARGETS = ['members', 'articles', 'property'];
 export const availableAgentSorts = [
     "createdAt", "updatedAt", "memberLikes", "memberViews", "memberRank"];
 export const availableMemberSorts = [
     "createdAt", "updatedAt", "memberLikes", "memberViews"];
 
 /* IMAGE CONFIGURATION **/
-import { v4 as uuidv4 } from 'uuid'; import * as path from 'path';
-export const validMimeTypes = ['image/png', 'image/jpg', 'image/jpeg'];
-export const getserialForimage = (filename: string) => {
+export const getSerialForimage = (filename: string) => {
     const ext = path.parse(filename).ext;
     return uuidv4() + ext;
 };
