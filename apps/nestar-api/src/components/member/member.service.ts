@@ -13,8 +13,6 @@ import { T } from '../../libs/types/common';
 
 @Injectable()
 export class MemberService {
-
-
     constructor(
         @InjectModel('Member') private readonly memberModel: Model<Member>,
         private authService: AuthService,
