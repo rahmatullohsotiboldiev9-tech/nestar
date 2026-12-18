@@ -8,4 +8,4 @@ import ViewSchema from '../../schemas/View.model';
   providers: [ViewService],
   exports: [ViewService],
 })
-export class ViewModule { }
+export class ViewModule { } { }
