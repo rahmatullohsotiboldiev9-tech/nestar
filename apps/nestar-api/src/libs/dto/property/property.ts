@@ -82,3 +82,11 @@ export class Property {
     @Field(() => Member, { nullable: true })
     memberData?: Member;
 }
+@ObjectType()
+export class Properties {
+    @Field(() => [Property])
+    list: Property[];
+
+    @Field(() => [TotalCounter], { nullable: true })
+    metaCounter: TotalCounter[];
+}

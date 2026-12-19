@@ -1,17 +1,16 @@
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { type ObjectId } from 'mongoose';
-import { Args, Query, Mutation, Resolver } from '@nestjs/graphql';
 import { PropertyService } from './property.service';
-import { Property } from '../../libs/dto/property/property';
-import { PropertyInput } from '../../libs/dto/property/property.input';
+import { Properties, Property } from '../../libs/dto/property/property';
+import { PropertiesInquiry, PropertyInput } from '../../libs/dto/property/property.input';
+import { PropertyUpdate } from '../../libs/dto/property/property.update';
 import { MemberType } from '../../libs/enums/member.enums';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { WithoutGuard } from '../auth/guards/without.guard';
 import { shapeIntoMongoObjectId } from '../../libs/config';
-import { PropertyUpdate } from '../../libs/dto/property/property.update';
-
 
 @Resolver()
 export class PropertyResolver {
@@ -40,10 +39,9 @@ export class PropertyResolver {
         return await this.propertyService.getProperty(memberId, propertyId);
     }
 
-
     @Roles(MemberType.AGENT)
     @UseGuards(RolesGuard)
-    @Mutation((returns) => Property)
+    @Mutation(() => Property)
     public async updateProperty(
         @Args('input') input: PropertyUpdate,
         @AuthMember('_id') memberId: ObjectId,
@@ -51,5 +49,15 @@ export class PropertyResolver {
         console.log('Mutation: updateProperty');
         input._id = shapeIntoMongoObjectId(input._id);
         return await this.propertyService.updateProperty(memberId, input);
+    }
+
+    @UseGuards(WithoutGuard)
+    @Query(() => Properties)
+    public async getProperties(
+        @Args('input') input: PropertiesInquiry,
+        @AuthMember('_id') memberId: ObjectId,
+    ): Promise<Properties> {
+        console.log('Query: getProperties');
+        return await this.propertyService.getProperties(memberId, input);
     }
 }
