@@ -13,6 +13,7 @@ import { MemberModule } from '../member/member.module';
     MongooseModule.forFeature([{ name: 'Property', schema: PropertySchema }]),
     AuthModule,
     MemberModule,
+    ViewModule,
   ],
   providers: [PropertyResolver, PropertyService],
 })
