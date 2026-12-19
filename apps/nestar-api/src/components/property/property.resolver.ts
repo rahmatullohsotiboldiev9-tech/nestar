@@ -3,7 +3,6 @@ import { UseGuards } from '@nestjs/common';
 import { type ObjectId } from 'mongoose';
 import { PropertyService } from './property.service';
 import { Properties, Property } from '../../libs/dto/property/property';
-import { AgentPropertiesInquiry, PropertiesInquiry, PropertyInput } from '../../libs/dto/property/property.input';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
 import { MemberType } from '../../libs/enums/member.enums';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -11,6 +10,13 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { WithoutGuard } from '../auth/guards/without.guard';
 import { shapeIntoMongoObjectId } from '../../libs/config';
+import {
+    AgentPropertiesInquiry,
+    AllPropertiesInquiry,
+    PropertiesInquiry,
+    PropertyInput,
+} from '../../libs/dto/property/property.input';
+
 
 @Resolver()
 export class PropertyResolver {
@@ -69,5 +75,17 @@ export class PropertyResolver {
     ): Promise<Properties> {
         console.log('Query: getAgentProperties');
         return await this.propertyService.getAgentProperties(memberId, input);
+    }
+    /** ADMIN **/
+
+    @Roles(MemberType.ADMIN)
+    @UseGuards(RolesGuard)
+    @Query((returns) => Properties)
+    public async getAllPropertiesByAdmin(
+        @Args('input') input: AllPropertiesInquiry,
+        @AuthMember('_id') memberId: ObjectId,
+    ): Promise<Properties> {
+        console.log('Query: getAllPropertiesByAdmin');
+        return await this.propertyService.getAllPropertiesByAdmin(input);
     }
 }
