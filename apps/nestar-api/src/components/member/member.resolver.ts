@@ -17,7 +17,7 @@ import { createWriteStream } from 'fs';
 import { Message } from '../../libs/enums/common.enums';
 import {
     ALLOWED_TARGETS,
-    getSerialForimage,
+    getSerialForImage,
     shapeIntoMongoObjectId,
     validMimeTypes,
 } from '../../libs/config';
@@ -113,7 +113,7 @@ export class MemberResolver {
         const validMime = validMimeTypes.includes(mimetype);
         if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
 
-        const imageName = getSerialForimage(filename);
+        const imageName = getSerialForImage(filename);
         const url = `uploads/${target}/${imageName}`;
         const stream = createReadStream();
 
@@ -150,7 +150,7 @@ export class MemberResolver {
                 const validMime = validMimeTypes.includes(mimetype);
                 if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
 
-                const imageName = getSerialForimage(filename);
+                const imageName = getSerialForImage(filename);
                 const url = `uploads/${target}/${imageName}`;
                 const stream = createReadStream();
 
