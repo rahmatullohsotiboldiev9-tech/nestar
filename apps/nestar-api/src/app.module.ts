@@ -8,7 +8,7 @@ import { AppResolver } from './app.resolver';
 import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
 import { T } from './libs/types/common';
-
+import { BoardArticleResolver } from './components/board-article/board-article.resolver';
 @Module({
   imports: [
     ConfigModule.forRoot(),

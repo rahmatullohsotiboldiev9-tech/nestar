@@ -51,7 +51,7 @@ export class PropertyService {
         const targetProperty: Property | null = await this.propertyModel.findOne(search).lean().exec();
         if (!targetProperty) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
-        console.log('memberId:', memberId);
+
         if (memberId) {
             const viewInput = { memberId: memberId, viewRefId: propertyId, viewGroup: ViewGroup.PROPERTY };
             const newView = await this.viewService.recordView(viewInput);
@@ -113,6 +113,7 @@ export class PropertyService {
                             { $limit: input.limit },
                             // meLiked
                             lookupMember,
+
                             { $unwind: '$memberData' },
                         ],
                         metaCounter: [{ $count: 'total' }],

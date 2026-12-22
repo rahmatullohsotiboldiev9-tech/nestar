@@ -30,9 +30,9 @@ export const shapeIntoMongoObjectId = (target: any) => {
 
 export const lookupMember = {
     $lookup: {
-        from: 'members',
-        localField: 'memberId',
-        foreignField: '_id',
-        as: 'memberData',
+        from: 'members', //  where to find from 2
+        localField: 'memberId',// current place 1
+        foreignField: '_id', // how it is saved 3
+        as: 'memberData', // 4
     },
 };
