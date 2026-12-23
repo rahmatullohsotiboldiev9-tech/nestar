@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import moment from 'moment';
 import { Properties, Property } from '../../libs/dto/property/property';
 import { Message, Direction } from '../../libs/enums/common.enums';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
@@ -11,6 +10,7 @@ import { StatisticModifier, T } from '../../libs/types/common';
 import { PropertyStatus } from '../../libs/enums/property.enum';
 import { ViewGroup } from '../../libs/enums/view.enum';
 import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
+import moment from 'moment';
 import {
     AgentPropertiesInquiry,
     AllPropertiesInquiry,
@@ -124,17 +124,6 @@ export class PropertyService {
         if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
         return result[0];
-    }
-
-    public async propertyStatsEditor(input: StatisticModifier): Promise<Property | null> {
-        const { _id, targetKey, modifier } = input;
-        return await this.propertyModel
-            .findByIdAndUpdate(
-                _id,
-                { $inc: { [targetKey]: modifier } },
-                { new: true },
-            )
-            .exec();
     }
 
     private shapeMatchQuery(match: T, input: PropertiesInquiry): void {
@@ -274,4 +263,17 @@ export class PropertyService {
 
         return result;
     }
+
+    public async propertyStatsEditor(input: StatisticModifier): Promise<Property | null> {
+        const { _id, targetKey, modifier } = input;
+        return await this.propertyModel
+            .findByIdAndUpdate(
+                _id,
+                { $inc: { [targetKey]: modifier } },
+                { new: true },
+            )
+            .exec();
+    }
+
+
 }
