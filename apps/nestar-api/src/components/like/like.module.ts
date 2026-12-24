@@ -13,6 +13,6 @@ import LikeSchema from '../../schemas/Like.model';
         ]),
     ],
     providers: [LikeService],
-    exports: [LikeModule],
+    exports: [LikeService],
 })
 export class LikeModule { }
