@@ -20,7 +20,8 @@ export class MemberService {
         @InjectModel('Member') private readonly memberModel: Model<Member>,
         private authService: AuthService,
         private viewService: ViewService,
-        private LikeService: LikeService,
+        private likeService: LikeService,
+
     ) { }
 
 
@@ -70,7 +71,6 @@ export class MemberService {
             return result;
         } catch (err: any) {
             if (err.code === 11000) {
-                // duplicate nick or phone
                 throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
             }
             throw err;
@@ -100,9 +100,11 @@ export class MemberService {
                 await this.memberModel.findOneAndUpdate(search, { $inc: { memberViews: 1 } }, { new: true }).exec();
                 targetMember.memberViews++;
             }
-
-
             // meliked
+
+            const likeInput = { memberId: memberId, likeRefId: targetId, likeGroup: LikeGroup.MEMBER };
+            targetMember.meLiked = await this.likeService.checkLikeExistence(likeInput);
+
             //mefollowed
         }
         return targetMember;
@@ -144,7 +146,7 @@ export class MemberService {
         };
 
         // LIKE TOGGLE via Like modules
-        const modifier: number = await this.LikeService.toggleLike(input);
+        const modifier: number = await this.likeService.toggleLike(input);
         const result = await this.memberStatsEditor({ _id: likeRefId, targetKey: 'memberLikes', modifier: modifier });
 
         if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
