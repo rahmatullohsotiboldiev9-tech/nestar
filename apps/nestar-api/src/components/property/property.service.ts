@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, ObjectId } from 'mongoose';
+import { Model, ObjectId, Schema } from 'mongoose';
 import { Properties, Property } from '../../libs/dto/property/property';
 import { Message, Direction } from '../../libs/enums/common.enums';
 import { PropertyUpdate } from '../../libs/dto/property/property.update';
@@ -20,6 +20,7 @@ import {
 } from '../../libs/dto/property/property.input';
 import { LikeInput } from '../../libs/dto/like/like.input';
 import { LikeGroup } from '../../libs/enums/like.enum';
+import { lookupAuthMemberLiked } from '../../libs/config';
 
 
 @Injectable()
@@ -64,8 +65,6 @@ export class PropertyService {
                 await this.propertyStatsEditor({ _id: propertyId, targetKey: 'propertyViews', modifier: 1 });
                 targetProperty.propertyViews++;
             }
-
-            // meLiked
             const likeInput = { memberId: memberId, likeRefId: propertyId, likeGroup: LikeGroup.PROPERTY };
             targetProperty.meLiked = await this.likeService.checkLikeExistence(likeInput);
         }
@@ -117,7 +116,7 @@ export class PropertyService {
                         list: [
                             { $skip: (input.page - 1) * input.limit },
                             { $limit: input.limit },
-                            // meLiked
+                            lookupAuthMemberLiked(memberId),
                             lookupMember,
 
                             { $unwind: '$memberData' },
@@ -304,3 +303,5 @@ export class PropertyService {
 
 
 }
+
+
