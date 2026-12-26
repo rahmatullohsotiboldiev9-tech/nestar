@@ -121,3 +121,11 @@ export const lookupFollowerData = {
         as: 'followerData',
     },
 };
+export const lookupFavoriteAgentData = {
+    $lookup: {
+        from: 'members',
+        localField: 'favoriteProperty.memberId',
+        foreignField: '_id',
+        as: 'favoriteProperty.memberData',
+    },
+};
