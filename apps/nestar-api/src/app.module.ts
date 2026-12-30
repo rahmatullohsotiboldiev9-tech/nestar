@@ -9,6 +9,7 @@ import { ComponentsModule } from './components/components.module';
 import { DatabaseModule } from './database/database.module';
 import { T } from './libs/types/common';
 import { BoardArticleResolver } from './components/board-article/board-article.resolver';
+import { SocketModule } from './socket/socket.module';
 @Module({
   imports: [
     ConfigModule.forRoot(),
@@ -31,6 +32,7 @@ import { BoardArticleResolver } from './components/board-article/board-article.r
     }),
     ComponentsModule,
     DatabaseModule,
+    SocketModule,
   ],
   controllers: [AppController],
   providers: [AppService, AppResolver],
